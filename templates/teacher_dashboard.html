@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% block title %}Teacher Dashboard{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="fw-bold mb-0"><i class="fas fa-chalkboard-teacher me-2 text-primary"></i>Teacher Dashboard</h4>
+        <p class="text-muted small mb-0">Welcome back, {{ session.username }}!</p>
+    </div>
+    <a href="{{ url_for('create_exam') }}" class="btn btn-primary">
+        <i class="fas fa-plus me-2"></i>Create New Exam
+    </a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="stat-card bg-gradient-primary">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="stat-value">{{ exams|length }}</div>
+                    <div class="stat-label">Total Exams</div>
+                </div>
+                <i class="fas fa-file-alt stat-icon"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card bg-gradient-success">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="stat-value">{{ exams|selectattr('is_active','eq',1)|list|length }}</div>
+                    <div class="stat-label">Active Exams</div>
+                </div>
+                <i class="fas fa-play-circle stat-icon"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card bg-gradient-warning">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="stat-value">{{ exams|selectattr('is_active','eq',0)|list|length }}</div>
+                    <div class="stat-label">Draft Exams</div>
+                </div>
+                <i class="fas fa-pencil-alt stat-icon"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header bg-white">
+        <h6 class="mb-0 fw-bold"><i class="fas fa-list me-2 text-primary"></i>My Exams</h6>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Exam Title</th>
+                        <th>Duration</th>
+                        <th>Description</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for exam in exams %}
+                    <tr>
+                        <td class="text-muted">{{ loop.index }}</td>
+                        <td class="fw-semibold">{{ exam.title }}</td>
+                        <td><i class="fas fa-clock me-1 text-muted"></i>{{ exam.duration }} min</td>
+                        <td class="text-muted small">{{ exam.description[:50] if exam.description else '—' }}</td>
+                        <td>
+                            {% if exam.is_active %}
+                            <span class="badge bg-success"><i class="fas fa-circle me-1" style="font-size:0.5rem"></i>Active</span>
+                            {% else %}
+                            <span class="badge bg-secondary">Draft</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ url_for('manage_questions', exam_id=exam.id) }}" class="btn btn-sm btn-outline-primary me-1">
+                                <i class="fas fa-question-circle me-1"></i>Questions
+                            </a>
+                            <a href="{{ url_for('exam_results', exam_id=exam.id) }}" class="btn btn-sm btn-outline-success me-1">
+                                <i class="fas fa-chart-bar me-1"></i>Results
+                            </a>
+                            <a href="{{ url_for('toggle_exam', exam_id=exam.id) }}" class="btn btn-sm btn-outline-warning me-1">
+                                {% if exam.is_active %}<i class="fas fa-pause me-1"></i>Deactivate{% else %}<i class="fas fa-play me-1"></i>Activate{% endif %}
+                            </a>
+                            <a href="{{ url_for('delete_exam', exam_id=exam.id) }}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this exam and all its data?')">
+                                <i class="fas fa-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center py-5 text-muted">
+                            <i class="fas fa-folder-open fa-3x mb-3 d-block"></i>
+                            No exams yet. <a href="{{ url_for('create_exam') }}">Create your first exam!</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

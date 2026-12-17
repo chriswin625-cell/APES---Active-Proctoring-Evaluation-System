@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+{% block title %}Results - {{ exam.title }}{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center mb-4">
+    <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary btn-sm me-3">
+        <i class="fas fa-arrow-left"></i>
+    </a>
+    <div>
+        <h4 class="fw-bold mb-0"><i class="fas fa-chart-bar me-2 text-primary"></i>Exam Results</h4>
+        <p class="text-muted small mb-0">{{ exam.title }}</p>
+    </div>
+</div>
+
+<!-- Summary Stats -->
+{% if results %}
+{% set avg = (results | map(attribute='percentage') | list | sum) / results|length %}
+<div class="row g-3 mb-4">
+    <div class="col-md-3 col-6">
+        <div class="stat-card bg-gradient-primary">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="stat-value">{{ results|length }}</div>
+                    <div class="stat-label">Attempts</div>
+                </div>
+                <i class="fas fa-users stat-icon"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-card bg-gradient-success">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="stat-value">{{ results|selectattr('percentage','ge',50)|list|length }}</div>
+                    <div class="stat-label">Passed</div>
+                </div>
+                <i class="fas fa-check-circle stat-icon"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-card bg-gradient-danger">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="stat-value">{{ results|selectattr('percentage','lt',50)|list|length }}</div>
+                    <div class="stat-label">Failed</div>
+                </div>
+                <i class="fas fa-times-circle stat-icon"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-card bg-gradient-warning">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="stat-value">{{ '%.1f'|format(avg) }}%</div>
+                    <div class="stat-label">Avg Score</div>
+                </div>
+                <i class="fas fa-chart-line stat-icon"></i>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="row g-3">
+    <!-- Results Table -->
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h6 class="mb-0 fw-bold"><i class="fas fa-list me-2 text-primary"></i>Student Results</h6>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Student</th>
+                                <th>Score</th>
+                                <th>%</th>
+                                <th>Status</th>
+                                <th>Term.</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for r in results %}
+                            <tr>
+                                <td class="text-muted">{{ loop.index }}</td>
+                                <td>
+                                    <div class="fw-semibold">{{ r.username }}</div>
+                                    <div class="small text-muted">{{ r.email }}</div>
+                                </td>
+                                <td>{{ r.score }}/{{ r.total_marks }}</td>
+                                <td>
+                                    <div class="progress" style="height:6px; width:60px;">
+                                        <div class="progress-bar {{ 'bg-success' if r.percentage >= 50 else 'bg-danger' }}"
+                                             style="width:{{ r.percentage }}%"></div>
+                                    </div>
+                                    <small>{{ r.percentage }}%</small>
+                                </td>
+                                <td>
+                                    {% if r.percentage >= 50 %}
+                                    <span class="badge bg-success">Pass</span>
+                                    {% else %}
+                                    <span class="badge bg-danger">Fail</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if r.terminated %}
+                                    <span class="badge bg-danger"><i class="fas fa-ban"></i></span>
+                                    {% else %}
+                                    <span class="badge bg-success"><i class="fas fa-check"></i></span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="6" class="text-center text-muted py-4">No attempts yet</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Violations Table -->
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h6 class="mb-0 fw-bold"><i class="fas fa-exclamation-triangle me-2 text-danger"></i>Proctoring Violations</h6>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 small">
+                        <thead>
+                            <tr><th>Student</th><th>Violation</th><th>Time</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for v in violations %}
+                            <tr>
+                                <td>{{ v.username }}</td>
+                                <td><span class="badge bg-warning text-dark">{{ v.violation_type|replace('_',' ')|title }}</span></td>
+                                <td class="text-muted">{{ v.timestamp[:16] }}</td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="3" class="text-center text-muted py-4">No violations recorded</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

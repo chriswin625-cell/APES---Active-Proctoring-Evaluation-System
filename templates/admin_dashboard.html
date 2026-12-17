@@ -1,0 +1,224 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="fw-bold mb-0"><i class="fas fa-tachometer-alt me-2 text-primary"></i>Admin Dashboard</h4>
+        <p class="text-muted small mb-0">System Overview & Management</p>
+    </div>
+    <div>
+        <a href="{{ url_for('create_exam') }}" class="btn btn-primary btn-sm me-2">
+            <i class="fas fa-plus me-1"></i>New Exam
+        </a>
+        <a href="{{ url_for('manage_users') }}" class="btn btn-outline-secondary btn-sm me-2">
+            <i class="fas fa-users me-1"></i>Manage Users
+        </a>
+        <a href="{{ url_for('all_feedback') }}" class="btn btn-outline-info btn-sm">
+            <i class="fas fa-comments me-1"></i>All Feedback
+        </a>
+    </div>
+</div>
+
+<!-- Stats -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3 col-6">
+        <div class="stat-card bg-gradient-primary">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="stat-value">{{ users|length }}</div>
+                    <div class="stat-label">Total Users</div>
+                </div>
+                <i class="fas fa-users stat-icon"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-card bg-gradient-success">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="stat-value">{{ exams|length }}</div>
+                    <div class="stat-label">Total Exams</div>
+                </div>
+                <i class="fas fa-file-alt stat-icon"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-card bg-gradient-warning">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="stat-value">{{ exams|selectattr('is_active','eq',1)|list|length }}</div>
+                    <div class="stat-label">Active Exams</div>
+                </div>
+                <i class="fas fa-play-circle stat-icon"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-card bg-gradient-danger">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="stat-value">{{ violations|length }}</div>
+                    <div class="stat-label">Recent Violations</div>
+                </div>
+                <i class="fas fa-exclamation-triangle stat-icon"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <!-- Exams -->
+    <div class="col-lg-7">
+        <div class="card h-100">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h6 class="mb-0 fw-bold"><i class="fas fa-file-alt me-2 text-primary"></i>All Exams</h6>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Title</th>
+                                <th>Duration</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for exam in exams %}
+                            <tr>
+                                <td class="fw-semibold">{{ exam.title }}</td>
+                                <td>{{ exam.duration }} min</td>
+                                <td>
+                                    {% if exam.is_active %}
+                                    <span class="badge bg-success">Active</span>
+                                    {% else %}
+                                    <span class="badge bg-secondary">Inactive</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="{{ url_for('exam_results', exam_id=exam.id) }}" class="btn btn-xs btn-outline-primary btn-sm me-1" title="Results">
+                                        <i class="fas fa-chart-bar"></i>
+                                    </a>
+                                    <a href="{{ url_for('toggle_exam', exam_id=exam.id) }}" class="btn btn-xs btn-outline-warning btn-sm me-1" title="Toggle">
+                                        <i class="fas fa-toggle-on"></i>
+                                    </a>
+                                    <a href="{{ url_for('delete_exam', exam_id=exam.id) }}" class="btn btn-xs btn-outline-danger btn-sm" title="Delete" onclick="return confirm('Delete this exam?')">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="4" class="text-center text-muted py-3">No exams yet</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Violations -->
+    <div class="col-lg-5">
+        <div class="card h-100">
+            <div class="card-header bg-white">
+                <h6 class="mb-0 fw-bold"><i class="fas fa-exclamation-triangle me-2 text-danger"></i>Recent Violations</h6>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 small">
+                        <thead>
+                            <tr><th>Student</th><th>Type</th><th>Exam</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for v in violations %}
+                            <tr>
+                                <td>{{ v.username }}</td>
+                                <td>
+                                    {% if v.violation_type == 'multiple_faces' %}
+                                    <span class="badge bg-warning text-dark">{{ v.violation_type|replace('_',' ')|title }}</span>
+                                    {% elif v.violation_type in ['tab_switch', 'window_blur'] %}
+                                    <span class="badge bg-secondary">{{ v.violation_type|replace('_',' ')|title }}</span>
+                                    {% else %}
+                                    <span class="badge bg-danger">{{ v.violation_type|replace('_',' ')|title }}</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-muted">{{ v.title[:15] }}...</td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="3" class="text-center text-muted py-3">No violations</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ── STUDENT FEEDBACK ── -->
+<div class="row g-3 mt-1">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h6 class="mb-0 fw-bold">
+                    <i class="fas fa-comments me-2 text-info"></i>Recent Student Feedback
+                </h6>
+                <a href="{{ url_for('all_feedback') }}" class="btn btn-outline-info btn-sm">
+                    View All <i class="fas fa-arrow-right ms-1"></i>
+                </a>
+            </div>
+            <div class="card-body p-0">
+                {% if feedbacks %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 small">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Exam</th>
+                                <th>Rating</th>
+                                <th>Comment</th>
+                                <th>Submitted</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for fb in feedbacks %}
+                            <tr>
+                                <td class="fw-semibold">
+                                    <i class="fas fa-user-circle me-1 text-secondary"></i>{{ fb.username }}
+                                </td>
+                                <td class="text-muted">{{ fb.exam_title[:20] }}{% if fb.exam_title|length > 20 %}...{% endif %}</td>
+                                <td>
+                                    {% if fb.rating %}
+                                    <span class="text-warning">
+                                        {% for i in range(fb.rating|int) %}<i class="fas fa-star"></i>{% endfor %}
+                                    </span>
+                                    <span class="text-muted ms-1">{{ fb.rating }}/5</span>
+                                    {% else %}
+                                    <span class="text-muted">—</span>
+                                    {% endif %}
+                                </td>
+                                <td style="max-width:300px;">
+                                    <span title="{{ fb.comment }}">
+                                        {{ fb.comment[:80] }}{% if fb.comment|length > 80 %}...{% endif %}
+                                    </span>
+                                </td>
+                                <td class="text-muted">{{ fb.submitted_at }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center text-muted py-4">
+                    <i class="fas fa-comment-slash fa-2x mb-2 d-block text-light"></i>
+                    No student feedback yet.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

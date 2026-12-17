@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}Student Dashboard{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="fw-bold mb-0"><i class="fas fa-graduation-cap me-2 text-primary"></i>Student Dashboard</h4>
+        <p class="text-muted small mb-0">Hello, {{ session.username }}! Ready to take an exam?</p>
+    </div>
+</div>
+
+{% if not exams %}
+<div class="text-center py-5">
+    <i class="fas fa-inbox fa-4x text-muted mb-3"></i>
+    <h5 class="text-muted">No exams available right now</h5>
+    <p class="text-muted small">Check back later — your teacher will activate exams when ready.</p>
+</div>
+{% else %}
+<div class="row g-3">
+    {% for exam in exams %}
+    <div class="col-md-6 col-lg-4">
+        <div class="card exam-card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
+                        <i class="fas fa-book me-1"></i>Exam
+                    </span>
+                    {% if exam.attempted %}
+                    <span class="badge bg-success"><i class="fas fa-check me-1"></i>Completed</span>
+                    {% else %}
+                    <span class="badge bg-warning text-dark"><i class="fas fa-clock me-1"></i>Pending</span>
+                    {% endif %}
+                </div>
+                <h5 class="fw-bold mt-2 mb-1">{{ exam.title }}</h5>
+                <p class="text-muted small mb-3">{{ exam.description or 'No description provided.' }}</p>
+                <div class="d-flex gap-3 mb-3 small text-muted">
+                    <span><i class="fas fa-clock me-1"></i>{{ exam.duration }} min</span>
+                    <span><i class="fas fa-user-tie me-1"></i>{{ exam.teacher_name }}</span>
+                </div>
+                {% if exam.attempted %}
+                <a href="{{ url_for('exam_result', exam_id=exam.id) }}" class="btn btn-success btn-sm w-100">
+                    <i class="fas fa-poll me-2"></i>View Result
+                </a>
+                {% else %}
+                <a href="{{ url_for('start_exam', exam_id=exam.id) }}" class="btn btn-primary btn-sm w-100">
+                    <i class="fas fa-play-circle me-2"></i>Start Exam
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<div class="card mt-4">
+    <div class="card-body">
+        <h6 class="fw-bold mb-2"><i class="fas fa-info-circle me-2 text-primary"></i>Important Exam Rules</h6>
+        <ul class="small text-muted mb-0">
+            <li>Ensure your <strong>webcam and microphone</strong> are working before starting</li>
+            <li>Sit in a <strong>well-lit room</strong> with your face clearly visible</li>
+            <li>Do not <strong>switch tabs</strong> or minimize the browser during the exam</li>
+            <li>Keep <strong>background noise</strong> to a minimum</li>
+            <li>If you leave the frame or create noise for more than <strong>10 seconds</strong>, a warning is issued</li>
+            <li>After <strong>3 warnings</strong>, your exam will be automatically terminated</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}
